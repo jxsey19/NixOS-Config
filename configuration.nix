@@ -1,46 +1,45 @@
-{ config, pkgs, inputs, ... }:
+ { config, pkgs, inputs, ... }:
 {
   imports = [
     ./hardware-configuration.nix
   ];
 
   # =====================
-  # Dconf (Nécessaire pour les thèmes GTK & Home Manager)
+  # Dconf & Polkit
   # =====================
   programs.dconf.enable = true;
-
-  # Polkit pour l'authentification sous un Window Manager
   security.polkit.enable = true;
   services.upower.enable = true;
 
   # =====================
-  # Graphiques & Accélération Matérielle
+  # Graphiques Intel UHD Jasper Lake
   # =====================
   hardware.graphics = {
     enable = true;
-    enable32Bit = true; # nécessaire pour Steam (libs 32-bit)
+    enable32Bit = true;
+
     extraPackages = with pkgs; [
       intel-media-driver
-      intel-vaapi-driver
-      vpl-gpu-rt
     ];
+
     extraPackages32 = with pkgs.pkgsi686Linux; [
       intel-media-driver
     ];
   };
 
   # =====================
-  # Bluetooth (Correction KidiPod Max & Noctalia Scan)
+  # Bluetooth
   # =====================
   hardware.bluetooth = {
     enable = true;
     powerOnBoot = true;
+
     settings = {
       General = {
         Enable = "Source,Sink,Media,Socket";
         Experimental = true;
         AutoEnable = true;
-        FastConnectable = true; # Accélère la détection et la connexion
+        FastConnectable = true;
       };
     };
   };
@@ -52,7 +51,12 @@
   # =====================
   xdg.portal = {
     enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk pkgs.xdg-desktop-portal-gnome ];
+
+    extraPortals = with pkgs; [
+      xdg-desktop-portal-gtk
+      xdg-desktop-portal-gnome
+    ];
+
     config.common.default = "*";
   };
 
@@ -65,10 +69,11 @@
   };
 
   # =====================
-  # Dynamic Linker (Nix-LD)
+  # Nix-LD
   # =====================
   programs.nix-ld = {
     enable = true;
+
     libraries = with pkgs; [
       stdenv.cc.cc
       zlib
@@ -115,7 +120,7 @@
   };
 
   # =====================
-  # Niri (Wayland Compositor)
+  # Niri
   # =====================
   programs.niri.enable = true;
 
@@ -129,7 +134,7 @@
   };
 
   # =====================
-  # Audio (PipeWire + WirePlumber)
+  # Audio PipeWire
   # =====================
   services.pulseaudio.enable = false;
   security.rtkit.enable = true;
@@ -145,7 +150,12 @@
         "bluez5.enable-sbc-xq" = true;
         "bluez5.enable-msbc" = true;
         "bluez5.enable-hw-volume" = true;
-        "bluez5.headset-roles" = [ "hsp_hs" "hsp_ag" "hfp_hf" "hfp_ag" ];
+        "bluez5.headset-roles" = [
+          "hsp_hs"
+          "hsp_ag"
+          "hfp_hf"
+          "hfp_ag"
+        ];
       };
     };
   };
@@ -169,6 +179,7 @@
   users.users.jose = {
     isNormalUser = true;
     description = "José";
+
     extraGroups = [
       "wheel"
       "networkmanager"
@@ -189,56 +200,79 @@
   };
 
   # =====================
-  # Programmes & Dépendances
+  # VirtualBox
+  # =====================
+  virtualisation.virtualbox.host.enable = true;
+
+  # =====================
+  # Programmes
   # =====================
   programs.firefox.enable = false;
-  virtualisation.virtualbox.host.enable = true;
   nixpkgs.config.allowUnfree = true;
 
   environment.systemPackages = with pkgs; [
+    # Développement
     go
-    nautilus
-    git
     python3
-    figlet
-    opencode-desktop
-    networkmanager
-    luanti
+    gopls
+    serve-d
     gcc
+    git
+    zig
+    dub
+    dmd
+    zls
+    clang-tools
     opencode
     ripgrep
     fd
+    nil
+    nixd
+    zed-editor
+
+    # Système
+    nautilus
+    networkmanager
     brightnessctl
     pamixer
     trash-cli
     fastfetch
-    nil
-    nixd
-    zed-editor
     btop
-    tenacity
     polkit_gnome
-    cmatrix
+
+    # Multimédia
     ffmpeg-full
     libva-utils
-    mesa-demos
-    vulkan-tools
-    xwayland-satellite
-    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
 
-    # =====================
-    # Codecs Multimédias
-    # =====================
-    gst_all_1.gstreamer
+    # GStreamer
     gst_all_1.gst-plugins-base
     gst_all_1.gst-plugins-good
     gst_all_1.gst-plugins-bad
     gst_all_1.gst-plugins-ugly
     gst_all_1.gst-libav
+    gst_all_1.gst-plugins-rs
+
+    # DVD
     libdvdcss
     libdvdread
     libdvdnav
+
+    # Autres
+    figlet
+    cmatrix
+    luanti
+    tenacity
     unrar
+
+    # Wayland
+    xwayland-satellite
+
+    # Noctalia
+    inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default
+
+    # Outils graphiques
+    mesa-demos
+    vulkan-tools
   ];
 
   # =====================

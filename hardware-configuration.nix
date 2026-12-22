@@ -14,14 +14,14 @@
   boot.extraModulePackages = [ ];
 
   fileSystems."/" =
-    { device = "/dev/disk/by-uuid/63e1157a-8f37-4453-a712-39cc33e07a3a";
+    { device = "/dev/disk/by-uuid/85de0cb6-0286-4cb6-99b2-a933dd7b0c42";
       fsType = "ext4";
     };
 
   fileSystems."/boot" =
-    { device = "/dev/disk/by-uuid/7A8D-E8C3";
+    { device = "/dev/disk/by-uuid/39F1-92BA";
       fsType = "vfat";
-      options = [ "fmask=0077" "dmask=0077" ];
+      options = [ "fmask=0022" "dmask=0022" ];
     };
 
   swapDevices = [ ];

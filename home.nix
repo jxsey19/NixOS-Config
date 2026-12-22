@@ -40,7 +40,15 @@ in
     obs-studio
     vlc
 
-    inputs.helium.packages.${system}.default
+    (pkgs.callPackage "${inputs.helium}/helium.nix" {
+      flags = [
+        "--ozone-platform=wayland"
+        "--use-gl=angle"
+        "--use-angle=gl"
+        "--enable-features=AcceleratedVideoDecodeLinuxGL,AcceleratedVideoDecodeLinuxZeroCopyGL"
+        "--disable-features=Dav1dVideoDecoder,MediaRouter"
+      ];
+    })
   ];
 
   # =====================
